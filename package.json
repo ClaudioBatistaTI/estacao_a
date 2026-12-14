@@ -1,0 +1,15 @@
+{
+  "name": "estacao-meteorologica",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Estação meteorológica IoT: ESP32 -> Vercel -> Turso + ThingSpeak, com painel para totem.",
+  "scripts": {
+    "migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "dev": "vercel dev"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@libsql/client": "^0.17.0"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+.env
+.env.local
+.vercel/
+firmware/estacao_esp32/config.h
