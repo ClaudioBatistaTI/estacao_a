@@ -5,14 +5,14 @@
 #pragma once
 
 // ---------- Wi-Fi (o ESP32 só conecta em redes 2,4 GHz) ----------
-#define WIFI_SSID  "NOME_DA_REDE"
-#define WIFI_SENHA "SENHA_DA_REDE"
+#define WIFI_SSID  ""
+#define WIFI_SENHA ""
 
 // ---------- Servidor (Vercel) ----------
 // Endereço da função que recebe as leituras.
-#define API_URL "https://SEU-PROJETO.vercel.app/api/dados"
+#define API_URL "https://estacaoesp32.vercel.app/api/dados"
 // Deve ser idêntico à variável DEVICE_TOKEN cadastrada na Vercel.
-#define DEVICE_TOKEN "COLE_AQUI_O_DEVICE_TOKEN"
+#define DEVICE_TOKEN ""
 // Nome desta estação (letras, números, "-" e "_"). Útil se houver mais de uma.
 #define ID_DISPOSITIVO "estacao-01"
 

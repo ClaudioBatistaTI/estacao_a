@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef4f8">
+<title>Dashboard | Estação meteorológica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f2f6fa;--surface:#fff;--surface2:#f7f9fc;--text:#172b3a;--muted:#718293;
+ --line:#e3eaf0;--blue:#3478f6;--cyan:#14a6b8;--orange:#ef9344;--purple:#8b6de0;
+ --green:#20a477;--red:#df5d65;--shadow:0 8px 28px rgba(32,57,82,.07);
+ color-scheme:light;
+}
+:root[data-theme="dark"]{
+ --bg:#0e1823;--surface:#172432;--surface2:#1c2b3b;--text:#edf4fa;--muted:#9aabba;
+ --line:#2b3b4c;--blue:#72a2ff;--cyan:#45c4d2;--orange:#ffad68;--purple:#b19af5;
+ --green:#4ac49a;--red:#ff7e85;--shadow:0 8px 28px rgba(0,0,0,.18);color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,sans-serif;line-height:1.45}
+button{font:inherit}
+main{width:min(1440px,100%);margin:auto;padding:28px clamp(16px,3vw,42px) 36px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#3478f6,#19b5bd);display:grid;place-items:center;color:white;font-size:25px;box-shadow:0 7px 18px #3478f633}
+h1,h2,h3,p{margin:0}
+h1{font:800 clamp(20px,2.5vw,29px) Manrope,sans-serif;letter-spacing:-.7px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:3px}
+.header-right{display:flex;align-items:center;gap:16px}
+.clock{text-align:right}.clock strong{font:800 24px Manrope,sans-serif;display:block;line-height:1.15}.clock span{font-size:12px;color:var(--muted)}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:42px;height:42px;border-radius:13px;cursor:pointer;font-size:18px}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 13px}
+.section-heading h2{font:700 16px Manrope,sans-serif}
+.section-heading p{font-size:12px;color:var(--muted);margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:30px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.dot.off{background:var(--red)}
+.notice{padding:12px 15px;border:1px solid #f0c8c8;background:#fff1f1;color:#a63c42;border-radius:12px;margin:14px 0;font-size:13px}
+:root[data-theme="dark"] .notice{background:#3a2228;color:#ffb5b8;border-color:#674047}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.metric-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.metric-icon.blue{background:#eaf1ff}.metric-icon.cyan{background:#e5f8fa}.metric-icon.orange{background:#fff1e5}.metric-icon.purple{background:#f0ebff}.metric-icon.green{background:#e5f7f0}
+:root[data-theme="dark"] .metric-icon{background:#293b50}
+.metric-label{font-size:12px;color:var(--muted);font-weight:600}
+.metric-value{font:800 clamp(25px,2.5vw,34px) Manrope,sans-serif;letter-spacing:-1px;margin-top:12px;white-space:nowrap}
+.metric-value small{font:600 13px "DM Sans",sans-serif;color:var(--muted);letter-spacing:0}
+.metric-foot{font-size:11px;color:var(--muted);margin-top:7px;min-height:16px}
+.air-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:19px 21px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr minmax(180px,32%);gap:20px;align-items:center}
+.air-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.air-main{display:flex;align-items:baseline;gap:12px;margin:6px 0}
+.air-category{font:800 27px Manrope,sans-serif}
+.air-index{font-size:14px;color:var(--muted)}
+.air-description{font-size:13px;color:var(--muted)}
+.air-scale{height:10px;border-radius:20px;display:flex;overflow:hidden;position:relative;margin:8px 0}
+.air-scale span{flex:1}
+.air-marker{position:absolute;top:-3px;width:4px;height:16px;border-radius:3px;background:var(--text);transform:translateX(-50%)}
+.air-legend{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.pm-values{display:flex;gap:22px;justify-content:flex-end}
+.pm-item strong{font:800 23px Manrope,sans-serif;display:block}
+.pm-item span{font-size:11px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:17px 18px 12px;box-shadow:var(--shadow);min-width:0}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chart-title{display:flex;align-items:center;gap:10px}
+.chart-title .metric-icon{width:34px;height:34px;font-size:17px}
+.chart-title h3{font:700 14px Manrope,sans-serif}
+.chart-title p{font-size:11px;color:var(--muted);margin-top:2px}
+.chart-range{font-size:10px;color:var(--muted);background:var(--surface2);padding:5px 8px;border-radius:20px;white-space:nowrap}
+.chart-stats{display:flex;gap:18px;margin-top:7px;font-size:11px;color:var(--muted)}
+.chart-stats b{color:var(--text);font-weight:700}
+.chart{width:100%;height:175px;display:block;overflow:visible;margin-top:8px}
+.chart text{font-family:"DM Sans",sans-serif;fill:var(--muted);font-size:9px}
+.chart .gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.chart .area{opacity:.11}
+.chart .line{fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.chart .last{stroke:var(--surface);stroke-width:2.5}
+.empty-chart{height:175px;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;color:var(--muted);font-size:11px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){main{padding:18px 13px 28px}.topbar{align-items:flex-start}.header-right{gap:9px}.clock strong{font-size:20px}.clock span{font-size:10px}.brand-mark{width:42px;height:42px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:13px}.metric-value{font-size:26px}.charts{grid-template-columns:1fr;gap:11px}.air-card{grid-template-columns:1fr}.pm-values{justify-content:flex-start}.section-heading{margin-top:20px}}
+@media(max-width:370px){.grid{grid-template-columns:1fr}.subtitle{max-width:190px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">⌁</div><div><h1>Estação meteorológica</h1><p class="subtitle" id="local">Monitoramento ambiental em tempo real</p></div></div>
+  <div class="header-right"><div class="clock"><strong id="hora">--:--:--</strong><span id="data">Carregando data…</span></div><button class="icon-btn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema">☾</button></div>
+ </header>
+ <div id="aviso" class="notice" role="alert" hidden></div>
+ <div class="section-heading"><div><h2>Visão geral</h2><p>Leituras mais recentes recebidas pela estação</p></div><span class="pill"><i class="dot" id="statusDot"></i><span id="status">Conectando…</span></span></div>
+ <section class="grid" aria-label="Leituras atuais">
+  <article class="metric"><div class="metric-top"><span class="metric-label">Temperatura</span><span class="metric-icon orange">🌡️</span></div><div class="metric-value"><span id="temp">–</span> <small>°C</small></div><p class="metric-foot" id="tempNota">Aguardando leitura</p></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Umidade relativa</span><span class="metric-icon cyan">💧</span></div><div class="metric-value"><span id="umid">–</span> <small>%</small></div><p class="metric-foot" id="umidNota">Aguardando leitura</p></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Pressão atmosférica</span><span class="metric-icon blue">🌬️</span></div><div class="metric-value"><span id="pres">–</span> <small>hPa</small></div><p class="metric-foot" id="presNota">Sensor barométrico</p></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Gases (MQ-135)</span><span class="metric-icon purple">🫧</span></div><div class="metric-value"><span id="gas">–</span> <small>ppm*</small></div><p class="metric-foot" id="gasNota">Estimativa do sensor</p></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Material particulado</span><span class="metric-icon green">◉</span></div><div class="metric-value"><span id="pm25">–</span> <small>µg/m³</small></div><p class="metric-foot">PM2.5 · partículas finas</p></article>
+ </section>
+ <div class="section-heading"><div><h2>Qualidade do ar</h2><p>Indicador calculado a partir dos dados disponíveis</p></div></div>
+ <section class="air-card" aria-label="Índice de qualidade do ar">
+  <div><div class="air-label">Índice de qualidade do ar (IQA)</div><div class="air-main"><strong class="air-category" id="cat">Aguardando dados</strong><span class="air-index" id="indice">—</span></div><p class="air-description" id="base">O índice será exibido quando a estação enviar a primeira leitura.</p><div class="air-scale"><span style="background:#27a66b"></span><span style="background:#e5c23b"></span><span style="background:#ef963f"></span><span style="background:#df5d65"></span><span style="background:#9b70d5"></span><span style="background:#74334e"></span><i class="air-marker" id="marca" style="left:0"></i></div><div class="air-legend"><span>Boa</span><span>Moderada</span><span>Ruim</span><span>Muito ruim</span></div></div>
+  <div class="pm-values"><div class="pm-item"><strong id="pm1">–</strong><span>PM1.0</span></div><div class="pm-item"><strong id="pm25b">–</strong><span>PM2.5</span></div><div class="pm-item"><strong id="pm10">–</strong><span>PM10</span></div></div>
+ </section>
+ <div class="section-heading"><div><h2>Variação das grandezas</h2><p>Histórico das últimas 24 horas · atualização automática</p></div><span class="pill">📈 Histórico 24 h</span></div>
+ <section class="charts" aria-label="Gráficos históricos">
+  <article class="chart-card"><div class="chart-head"><div class="chart-title"><span class="metric-icon orange">🌡️</span><div><h3>Temperatura</h3><p>Variação térmica</p></div></div><span class="chart-range">°C</span></div><div class="chart-stats" id="statsTemp">Mín. <b>—</b> Máx. <b>—</b></div><div id="chartTemp" class="chart-slot"><div class="empty-chart">Aguardando histórico de temperatura…</div></div></article>
+  <article class="chart-card"><div class="chart-head"><div class="chart-title"><span class="metric-icon cyan">💧</span><div><h3>Umidade relativa</h3><p>Variação da umidade</p></div></div><span class="chart-range">%</span></div><div class="chart-stats" id="statsUmid">Mín. <b>—</b> Máx. <b>—</b></div><div id="chartUmid" class="chart-slot"><div class="empty-chart">Aguardando histórico de umidade…</div></div></article>
+  <article class="chart-card"><div class="chart-head"><div class="chart-title"><span class="metric-icon blue">🌬️</span><div><h3>Pressão atmosférica</h3><p>Variação barométrica</p></div></div><span class="chart-range">hPa</span></div><div class="chart-stats" id="statsPres">Mín. <b>—</b> Máx. <b>—</b></div><div id="chartPres" class="chart-slot"><div class="empty-chart">Aguardando histórico de pressão…</div></div></article>
+  <article class="chart-card"><div class="chart-head"><div class="chart-title"><span class="metric-icon green">◉</span><div><h3>Partículas PM2.5</h3><p>Concentração de partículas finas</p></div></div><span class="chart-range">µg/m³</span></div><div class="chart-stats" id="statsPm">Mín. <b>—</b> Máx. <b>—</b></div><div id="chartPm" class="chart-slot"><div class="empty-chart">Aguardando histórico de partículas…</div></div></article>
+  <article class="chart-card"><div class="chart-head"><div class="chart-title"><span class="metric-icon purple">🫧</span><div><h3>Gases (MQ-135)</h3><p>Estimativa de concentração</p></div></div><span class="chart-range">ppm*</span></div><div class="chart-stats" id="statsGas">Mín. <b>—</b> Máx. <b>—</b></div><div id="chartGas" class="chart-slot"><div class="empty-chart">Aguardando histórico de gases…</div></div></article>
+ </section>
+ <footer class="footer"><span>* Valores de gases em ppm são estimativas e dependem da calibração do MQ-135.</span><span id="updated">Última atualização: —</span></footer>
+</main>
+<script>
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const q=new URLSearchParams(location.search),disp=q.get("d")||"",tema=q.get("tema");
+ if(tema==="claro"||tema==="escuro")document.documentElement.setAttribute("data-theme",tema==="escuro"?"dark":"light");
+ $("themeBtn").addEventListener("click",()=>{
+  const dark=document.documentElement.getAttribute("data-theme")==="dark" ||
+   (!document.documentElement.hasAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme",dark?"light":"dark");
+  $("themeBtn").textContent=dark?"☾":"☀";
+ });
+ const sufixo=disp?"&d="+encodeURIComponent(disp):"";
+ const LIM=[[0,50],[51,100],[101,150],[151,200],[201,300],[301,500]];
+ let ultima=null,recebidoEm=0,historico=null;
+ const fmt=(v,d=0)=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+ function aviso(t){$("aviso").textContent=t||"";$("aviso").hidden=!t}
+ function relogio(){const d=new Date();$("hora").textContent=d.toLocaleTimeString("pt-BR");$("data").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});}
+ function textoGases(p){if(p==null)return "Estimativa do sensor MQ-135";if(p<=600)return "Ar renovado · leitura indicativa";if(p<=1000)return "Nível aceitável · leitura indicativa";if(p<=1500)return "Ar abafado · considere ventilar";return "Nível elevado · ventile o ambiente";}
+ function idadeTexto(s){if(s<60)return s+" s";if(s<3600)return Math.floor(s/60)+" min";return Math.floor(s/3600)+" h";}
+ function statusRodape(){
+  if(!ultima)return;
+  const idade=(Number(ultima.idade_s)||0)+Math.floor((Date.now()-recebidoEm)/1000);
+  $("status").textContent="Atualizado há "+idadeTexto(idade)+(ultima.wifi_rssi!=null?" · Wi-Fi "+ultima.wifi_rssi+" dBm":"");
+  $("statusDot").classList.toggle("off",idade>=600);
+  if(idade>=600)aviso("A estação não envia dados há "+idadeTexto(idade)+". Verifique a alimentação e a conexão Wi-Fi.");
+  else if(!historico)aviso("");
+ }
+ function mostrar(d){
+  ultima=d;recebidoEm=Date.now();
+  $("temp").textContent=fmt(d.temperatura,1);$("umid").textContent=fmt(d.umidade);
+  $("pres").textContent=fmt(d.pressao);$("gas").textContent=fmt(d.gases&&d.gases.ppm);
+  $("gasNota").textContent=textoGases(d.gases&&d.gases.ppm);
+  $("pm1").textContent=fmt(d.pm1);$("pm25").textContent=fmt(d.pm25);$("pm25b").textContent=fmt(d.pm25);$("pm10").textContent=fmt(d.pm10);
+  const t=d.temp_24h;
+  $("tempNota").textContent=t&&t.min!=null?"24 h: "+fmt(t.min,1)+" a "+fmt(t.max,1)+" °C":"Leitura atual do sensor";
+  $("umidNota").textContent=d.umidade==null?"Leitura indisponível":d.umidade<30?"Ar seco":d.umidade>70?"Umidade elevada":"Faixa intermediária";
+  $("presNota").textContent="Leitura do sensor barométrico";
+  const i=d.iqa;
+  if(i){
+   $("cat").textContent=i.categoria;$("indice").textContent="Índice "+i.valor+" · "+(i.poluente||"");
+   const f=LIM[i.nivel]||LIM[0],fr=Math.min(1,Math.max(0,(i.valor-f[0])/(f[1]-f[0])));
+   $("marca").style.left=((i.nivel+fr)/6*100)+"%";
+   $("base").textContent="Base: "+(d.iqa_base??"—")+" leituras de partículas. PM2.5: "+fmt(d.pm25)+" µg/m³. Indicador informativo.";
+  }
+  $("updated").textContent="Última atualização: "+new Date().toLocaleTimeString("pt-BR");
+  statusRodape();
+ }
+ function timestamp(v){
+  if(typeof v==="number")return v<1e12?v*1000:v;
+  const n=Date.parse(v);return Number.isFinite(n)?n:NaN;
+ }
+ function desenharGrafico(containerId,statsId,hist,chave,cor){
+  const host=$(containerId),pontos=(hist&&Array.isArray(hist.pontos)?hist.pontos:[])
+   .map(p=>({t:timestamp(p.t),v:p[chave]}))
+   .filter(p=>Number.isFinite(p.t)&&p.v!=null&&Number.isFinite(Number(p.v)))
+   .map(p=>({t:p.t,v:Number(p.v)})).sort((a,b)=>a.t-b.t);
+  if(pontos.length<2){host.innerHTML='<div class="empty-chart">Ainda não há pontos suficientes para desenhar a variação.<br>O gráfico aparecerá após novas leituras.</div>';$(statsId).innerHTML='Mín. <b>—</b> Máx. <b>—</b>';return;}
+  const vals=pontos.map(p=>p.v),mn=Math.min(...vals),mx=Math.max(...vals),pad=(mx-mn)*.16||Math.max(Math.abs(mx)*.03,.5);
+  const lo=mn-pad,hi=mx+pad,W=640,H=190,L=43,R=12,T=12,B=27,iw=W-L-R,ih=H-T-B;
+  const t0=pontos[0].t,t1=pontos[pontos.length-1].t,span=t1-t0||1;
+  const x=t=>L+(t-t0)/span*iw,y=v=>T+(hi-v)/(hi-lo)*ih;
+  const coords=pontos.map(p=>[x(p.t),y(p.v)]);
+  const line=coords.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area=line+" L "+coords[coords.length-1][0].toFixed(1)+" "+(T+ih)+" L "+coords[0][0].toFixed(1)+" "+(T+ih)+" Z";
+  let grid="";
+  for(let j=0;j<4;j++){const yy=T+j*ih/3,val=hi-j*(hi-lo)/3;grid+=`<line class="gridline" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-8}" y="${yy+3}" text-anchor="end">${fmt(val,1)}</text>`;}
+  let labels="";
+  for(let j=0;j<4;j++){const xx=L+j*iw/3,tt=t0+j*span/3;labels+=`<text x="${xx}" y="${H-7}" text-anchor="middle">${new Date(tt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</text>`;}
+  const last=coords[coords.length-1];
+  host.innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de variação: mínimo ${fmt(mn,1)}, máximo ${fmt(mx,1)}, último valor ${fmt(vals[vals.length-1],1)}">${grid}${labels}<path class="area" fill="${cor}" d="${area}"/><path class="line" stroke="${cor}" d="${line}"/><circle class="last" cx="${last[0]}" cy="${last[1]}" r="5" fill="${cor}"/></svg>`;
+  $(statsId).innerHTML=`Mín. <b>${fmt(mn,1)}</b> &nbsp; Máx. <b>${fmt(mx,1)}</b> &nbsp; Atual <b>${fmt(vals[vals.length-1],1)}</b>`;
+ }
+ function atualizarGraficos(h){
+  historico=h;
+  desenharGrafico("chartTemp","statsTemp",h,"temp","#ef9344");
+  desenharGrafico("chartUmid","statsUmid",h,"umid","#14a6b8");
+  desenharGrafico("chartPres","statsPres",h,"pressao","#3478f6");
+  desenharGrafico("chartPm","statsPm",h,"pm25","#20a477");
+  desenharGrafico("chartGas","statsGas",h,"mq","#8b6de0");
+ }
+ function carregar(){
+  fetch("/api/ultima"+(disp?"?d="+encodeURIComponent(disp):""),{cache:"no-store"})
+   .then(r=>{if(r.status===404)throw new Error("vazio");if(!r.ok)throw new Error("erro");return r.json();})
+   .then(mostrar)
+   .catch(e=>{if(e.message==="vazio")aviso("Ainda não há leituras. Ligue a estação e aguarde o primeiro envio.");else aviso("Sem conexão com o servidor. Nova tentativa automática em 30 segundos.");});
+ }
+ function carregarHistorico(){
+  fetch("/api/historico?horas=24"+sufixo,{cache:"no-store"})
+   .then(r=>{if(!r.ok)throw new Error("Falha ao consultar histórico");return r.json();})
+   .then(atualizarGraficos)
+   .catch(()=>{if(!historico)aviso("Não foi possível carregar o histórico. Verifique se a rota /api/historico está disponível.");});
+ }
+ relogio();carregar();carregarHistorico();
+ setInterval(relogio,1000);setInterval(statusRodape,10000);
+ setInterval(carregar,30000);setInterval(carregarHistorico,300000);
+})();
+</script>
+</body>
+</html>
